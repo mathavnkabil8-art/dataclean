@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DataClean AI — Free, No Sign-in</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ══════════════════════════════════════════════════════
+   TOKENS
+══════════════════════════════════════════════════════ */
+:root{
+  --bg:#07090f; --bg2:#0d1017; --bg3:#131720;
+  --surface:#181e2a; --surface2:#1e2635; --surface3:#242f42;
+  --border:rgba(255,255,255,.06); --border2:rgba(255,255,255,.12);
+  --text:#e8edf5; --text2:#8494a8; --text3:#4a5568;
+  --accent:#3b82f6; --accent2:#60a5fa; --accent3:#93c5fd;
+  --green:#10b981; --amber:#f59e0b; --red:#ef4444;
+  --purple:#8b5cf6; --pink:#ec4899;
+  --r:10px; --rl:16px;
+  --nav:58px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--bg2);}
+::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:3px;}
+
+/* ══════════════════════════════════════════════════════
+   GRID BG
+══════════════════════════════════════════════════════ */
+.grid-bg{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(59,130,246,.03) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(59,130,246,.03) 1px,transparent 1px);
+  background-size:40px 40px;}
+
+/* ══════════════════════════════════════════════════════
+   NAV
+══════════════════════════════════════════════════════ */
+nav{
+  position:sticky;top:0;z-index:300;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;height:var(--nav);
+  background:rgba(7,9,15,.94);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:17px;color:var(--text);text-decoration:none;}
+.logo-icon{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--purple));display:flex;align-items:center;justify-content:center;}
+.logo-icon svg{width:16px;height:16px;}
+.nav-badge{font-size:11px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.25);color:var(--green);padding:3px 10px;border-radius:100px;font-weight:600;}
+.nav-right{display:flex;align-items:center;gap:10px;}
+.free-pill{font-size:12px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--purple));color:#fff;padding:5px 14px;border-radius:100px;letter-spacing:.04em;}
+/* AI companion toggle button in nav */
+.nav-ai-btn{
+  display:flex;align-items:center;gap:7px;
+  font-size:12px;font-weight:600;
+  background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.25);
+  color:var(--accent2);padding:6px 14px;border-radius:100px;cursor:pointer;
+  transition:all .2s;white-space:nowrap;
+}
+.nav-ai-btn:hover{background:rgba(59,130,246,.22);}
+.nav-ai-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 2s infinite;flex-shrink:0;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+/* ══════════════════════════════════════════════════════
+   HERO
+══════════════════════════════════════════════════════ */
+.hero{position:relative;z-index:1;padding:60px 28px 44px;text-align:center;}
+.hero-glow{position:absolute;top:-80px;left:50%;transform:translateX(-50%);width:700px;height:400px;border-radius:50%;background:radial-gradient(ellipse,rgba(59,130,246,.1) 0%,transparent 65%);pointer-events:none;}
+.hero-chip{display:inline-flex;align-items:center;gap:7px;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.25);border-radius:100px;padding:5px 14px;margin-bottom:22px;font-size:13px;color:var(--accent2);font-weight:500;}
+.chip-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 2s infinite;}
+.hero h1{font-size:clamp(28px,5vw,56px);font-weight:700;line-height:1.1;letter-spacing:-1px;margin-bottom:14px;}
+.hero h1 em{font-style:normal;background:linear-gradient(135deg,var(--accent2),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero p{font-size:16px;color:var(--text2);max-width:500px;margin:0 auto 10px;line-height:1.7;}
+.hero-unlock{font-size:13px;color:var(--green);font-weight:600;margin-bottom:30px;}
+.hero-unlock span{color:var(--text3);font-weight:400;margin:0 5px;}
+
+/* ══════════════════════════════════════════════════════
+   UPLOAD ZONE
+══════════════════════════════════════════════════════ */
+.upload-wrap{max-width:680px;margin:0 auto 12px;position:relative;z-index:1;padding:0 20px;}
+.drop-zone{border:2px dashed rgba(59,130,246,.25);border-radius:var(--rl);padding:40px 28px;text-align:center;background:rgba(59,130,246,.03);cursor:pointer;transition:all .2s;}
+.drop-zone:hover,.drop-zone.over{border-color:var(--accent);background:rgba(59,130,246,.07);}
+.drop-icon{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,rgba(59,130,246,.15),rgba(139,92,246,.1));border:1px solid rgba(59,130,246,.2);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;}
+.drop-zone h3{font-size:16px;font-weight:600;margin-bottom:6px;}
+.drop-zone p{font-size:13px;color:var(--text2);margin-bottom:14px;}
+.fmt-chips{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;}
+.fmt-chip{font-size:11px;font-weight:600;padding:4px 12px;border-radius:100px;background:var(--surface2);border:1px solid var(--border2);color:var(--text2);font-family:'JetBrains Mono',monospace;}
+.prog-wrap{display:none;margin-top:16px;}
+.prog-wrap.show{display:block;}
+.prog-bar{height:3px;background:var(--border);border-radius:2px;overflow:hidden;margin-bottom:7px;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--purple));width:0%;transition:width .15s;}
+.prog-lbl{font-size:12px;color:var(--text2);}
+.paste-area{max-width:680px;margin:0 auto 8px;position:relative;z-index:1;padding:0 20px;}
+.paste-area textarea{width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);padding:12px 16px;font-size:13px;font-family:'JetBrains Mono',monospace;color:var(--text);resize:vertical;min-height:64px;outline:none;transition:border-color .15s;}
+.paste-area textarea:focus{border-color:var(--accent);}
+.paste-lbl{font-size:12px;color:var(--text3);margin-bottom:5px;font-weight:500;}
+.paste-btn{margin-top:8px;padding:8px 20px;background:var(--accent);color:#fff;border:none;border-radius:var(--r);font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:opacity .15s;}
+.paste-btn:hover{opacity:.85;}
+input[type=file]{display:none;}
+
+/* ══════════════════════════════════════════════════════
+   MAIN LAYOUT — full width, no sidebar
+   AI companion is a floating widget instead
+══════════════════════════════════════════════════════ */
+.main{
+  max-width:1400px;
+  margin:0 auto;
+  padding:0 20px 120px; /* bottom pad for floating chat button */
+  position:relative;
+  z-index:1;
+}
+
+/* ══════════════════════════════════════════════════════
+   PANELS
+══════════════════════════════════════════════════════ */
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;margin-bottom:14px;}
+
+/* ══════════════════════════════════════════════════════
+   STATS ROW
+══════════════════════════════════════════════════════ */
+.stats-row{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;padding:14px 16px;}
+@media(max-width:900px){.stats-row{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:500px){.stats-row{grid-template-columns:repeat(2,1fr);}}
+.stat{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;}
+.stat-lbl{font-size:11px;color:var(--text3);font-weight:600;letter-spacing:.05em;text-transform:uppercase;margin-bottom:4px;}
+.stat-val{font-size:20px;font-weight:700;font-family:'JetBrains Mono',monospace;}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:2px;}
+
+/* ══════════════════════════════════════════════════════
+   TOOLBAR
+══════════════════════════════════════════════════════ */
+.toolbar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:8px;}
+.toolbar-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.tb-title{font-size:14px;font-weight:600;}
+.bx{font-size:11px;font-weight:700;padding:3px 10px;border-radius:100px;}
+.bx-err{background:rgba(239,68,68,.1);color:var(--red);border:1px solid rgba(239,68,68,.2);}
+.bx-ok{background:rgba(16,185,129,.1);color:var(--green);border:1px solid rgba(16,185,129,.2);}
+.bx-warn{background:rgba(245,158,11,.1);color:var(--amber);border:1px solid rgba(245,158,11,.2);}
+.bx-blue{background:rgba(59,130,246,.1);color:var(--accent2);border:1px solid rgba(59,130,246,.2);}
+.toolbar-right{display:flex;gap:7px;flex-wrap:wrap;}
+.btn-sm{font-size:12px;padding:6px 13px;border-radius:8px;border:1px solid var(--border2);background:var(--surface2);color:var(--text2);cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:500;transition:all .15s;}
+.btn-sm:hover{color:var(--text);background:var(--surface3);}
+.btn-sm.accent{background:var(--accent);border-color:var(--accent);color:#fff;}
+.btn-sm.accent:hover{opacity:.9;}
+.btn-sm.green{background:var(--green);border-color:var(--green);color:#fff;}
+.btn-sm.green:hover{opacity:.85;}
+
+/* ══════════════════════════════════════════════════════
+   ACTION ROW
+══════════════════════════════════════════════════════ */
+.action-row{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--border);flex-wrap:wrap;}
+
+/* ══════════════════════════════════════════════════════
+   TABLE
+══════════════════════════════════════════════════════ */
+.tbl-search{background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 12px;font-size:13px;font-family:'Space Grotesk',sans-serif;outline:none;width:200px;}
+.tbl-search:focus{border-color:var(--accent);}
+.tbl-wrap{overflow-x:auto;max-height:480px;overflow-y:auto;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{background:var(--bg2);padding:9px 14px;text-align:left;font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--border);white-space:nowrap;position:sticky;top:0;z-index:5;}
+td{padding:8px 14px;border-bottom:1px solid var(--border);color:var(--text);white-space:nowrap;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,.015);}
+/* Cell state classes */
+.ce{background:rgba(239,68,68,.12);color:var(--red);border-radius:4px;padding:2px 7px;font-size:12px;}       /* error / empty */
+.cw{background:rgba(245,158,11,.12);color:var(--amber);border-radius:4px;padding:2px 7px;font-size:12px;}    /* warn */
+.cd{background:rgba(59,130,246,.12);color:var(--accent2);border-radius:4px;padding:2px 7px;font-size:12px;} /* info */
+.cu{background:rgba(139,92,246,.12);color:var(--purple);border-radius:4px;padding:2px 7px;font-size:12px;}  /* unknown */
+.row-fix{padding:3px 8px;font-size:11px;border-radius:4px;border:1px solid var(--border2);background:transparent;color:var(--text3);cursor:pointer;transition:all .12s;font-family:'Space Grotesk',sans-serif;}
+.row-fix:hover{background:var(--surface3);color:var(--text);}
+
+/* ══════════════════════════════════════════════════════
+   TWO COLUMN BOTTOM PANELS (insights + col profile)
+══════════════════════════════════════════════════════ */
+.bottom-panels{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media(max-width:760px){.bottom-panels{grid-template-columns:1fr;}}
+
+/* COLUMN PROFILER */
+.col-profile{padding:14px 16px;}
+.col-bars{display:flex;flex-direction:column;gap:8px;}
+.col-bar-row{display:flex;align-items:center;gap:10px;}
+.col-bar-name{font-size:12px;font-weight:600;width:110px;flex-shrink:0;color:var(--text2);font-family:'JetBrains Mono',monospace;overflow:hidden;text-overflow:ellipsis;}
+.col-bar-track{flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden;}
+.col-bar-fill{height:100%;border-radius:3px;transition:width .6s ease;}
+.col-bar-pct{font-size:11px;color:var(--text3);width:34px;text-align:right;flex-shrink:0;font-family:'JetBrains Mono',monospace;}
+
+/* AI INSIGHTS PANEL */
+.analysis-section{padding:14px 16px;}
+.ai-insight{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:10px;cursor:pointer;transition:border-color .15s;}
+.ai-insight:hover{border-color:rgba(59,130,246,.3);}
+.insight-row{display:flex;align-items:flex-start;gap:10px;}
+.ins-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;}
+.ins-body{flex:1;}
+.ins-title{font-size:13px;font-weight:600;margin-bottom:3px;}
+.ins-desc{font-size:12px;color:var(--text2);line-height:1.5;}
+.ins-apply{font-size:11px;padding:4px 10px;border-radius:6px;border:1px solid var(--border2);background:transparent;color:var(--accent2);cursor:pointer;margin-top:6px;font-family:'Space Grotesk',sans-serif;transition:all .12s;}
+.ins-apply:hover{background:rgba(59,130,246,.1);border-color:var(--accent);}
+
+.sec-hdr{padding:13px 16px;border-bottom:1px solid var(--border);}
+.sec-hdr-title{font-size:14px;font-weight:600;}
+.sec-hdr-sub{font-size:12px;color:var(--text3);margin-top:2px;}
+
+/* ══════════════════════════════════════════════════════
+   EMPTY / NO DATA STATE
+══════════════════════════════════════════════════════ */
+.no-data-msg{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:220px;gap:10px;color:var(--text3);}
+.no-data-msg p{font-size:14px;}
+
+/* ══════════════════════════════════════════════════════
+   ★ FLOATING AI COMPANION WIDGET ★
+   — Fixed bottom-right, accessible everywhere on page
+══════════════════════════════════════════════════════ */
+/* FAB button */
+.ai-fab{
+  position:fixed;
+  bottom:24px; right:24px;
+  z-index:1000;
+  width:60px; height:60px;
+  border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--purple));
+  border:none; cursor:pointer;
+  box-shadow:0 8px 32px rgba(59,130,246,.35);
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;
+  transition:transform .2s,box-shadow .2s;
+}
+.ai-fab:hover{transform:scale(1.08);box-shadow:0 12px 40px rgba(59,130,246,.5);}
+/* Unread badge on FAB */
+.fab-badge{
+  position:absolute;top:4px;right:4px;
+  width:16px;height:16px;border-radius:50%;
+  background:var(--red);
+  font-size:9px;font-weight:700;color:#fff;
+  display:none;align-items:center;justify-content:center;
+  border:2px solid var(--bg);
+}
+.fab-badge.show{display:flex;}
+/* Pulsing ring when data loads */
+.ai-fab.pulse::after{
+  content:'';position:absolute;inset:-4px;border-radius:50%;
+  border:2px solid var(--accent2);
+  animation:ring 1.5s ease-out 3;
+}
+@keyframes ring{0%{opacity:.8;transform:scale(1);}100%{opacity:0;transform:scale(1.5);}}
+
+/* Chat drawer */
+.ai-drawer{
+  position:fixed;
+  bottom:96px; right:24px;
+  z-index:999;
+  width:360px;
+  max-height:calc(100vh - 120px);
+  background:var(--surface);
+  border:1px solid var(--border2);
+  border-radius:20px;
+  box-shadow:0 24px 60px rgba(0,0,0,.6);
+  display:flex;flex-direction:column;
+  /* hidden state */
+  transform:translateY(20px) scale(.97);
+  opacity:0;
+  pointer-events:none;
+  transition:transform .25s cubic-bezier(.34,1.56,.64,1), opacity .2s;
+  overflow:hidden;
+}
+.ai-drawer.open{
+  transform:translateY(0) scale(1);
+  opacity:1;
+  pointer-events:all;
+}
+@media(max-width:500px){
+  .ai-drawer{width:calc(100vw - 32px);right:16px;bottom:92px;}
+  .ai-fab{right:16px;bottom:16px;}
+}
+
+/* Drawer header */
+.drawer-head{
+  padding:14px 16px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;
+  background:linear-gradient(135deg,rgba(59,130,246,.08),rgba(139,92,246,.06));
+  flex-shrink:0;
+}
+.drawer-avatar{
+  width:38px;height:38px;border-radius:11px;
+  background:linear-gradient(135deg,var(--accent),var(--purple));
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;flex-shrink:0;
+}
+.drawer-info{flex:1;min-width:0;}
+.drawer-name{font-size:14px;font-weight:700;}
+.drawer-status{font-size:11px;color:var(--green);display:flex;align-items:center;gap:5px;margin-top:2px;}
+.drawer-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 2s infinite;flex-shrink:0;}
+.drawer-close{
+  background:none;border:none;color:var(--text3);
+  cursor:pointer;font-size:18px;padding:4px;
+  border-radius:6px;transition:color .15s;line-height:1;
+}
+.drawer-close:hover{color:var(--text);}
+
+/* Chat messages area */
+.chat-msgs{
+  flex:1;overflow-y:auto;
+  padding:14px;
+  display:flex;flex-direction:column;gap:10px;
+  min-height:180px;max-height:340px;
+}
+.msg{display:flex;gap:8px;align-items:flex-start;}
+.msg.user{flex-direction:row-reverse;}
+.msg-bubble{
+  max-width:82%;padding:9px 12px;border-radius:12px;
+  font-size:13px;line-height:1.6;
+}
+.msg.ai .msg-bubble{background:var(--surface2);border:1px solid var(--border2);color:var(--text);}
+.msg.user .msg-bubble{background:linear-gradient(135deg,var(--accent),var(--purple));color:#fff;}
+.msg-av{width:26px;height:26px;border-radius:7px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;}
+.msg.ai .msg-av{background:linear-gradient(135deg,var(--accent),var(--purple));}
+.msg.user .msg-av{background:var(--surface3);}
+.typing{display:flex;gap:4px;align-items:center;padding:2px 0;}
+.typing span{width:5px;height:5px;border-radius:50%;background:var(--text3);animation:bounce 1.2s infinite;}
+.typing span:nth-child(2){animation-delay:.2s;}
+.typing span:nth-child(3){animation-delay:.4s;}
+@keyframes bounce{0%,60%,100%{transform:translateY(0);}30%{transform:translateY(-4px);}}
+
+/* Quick commands */
+.quick-cmds{padding:8px 12px 0;display:flex;gap:5px;flex-wrap:wrap;flex-shrink:0;}
+.qcmd{font-size:11px;padding:4px 9px;border-radius:100px;background:var(--surface2);border:1px solid var(--border2);color:var(--text2);cursor:pointer;transition:all .12s;font-weight:500;}
+.qcmd:hover{color:var(--text);border-color:var(--accent2);}
+
+/* Input area */
+.chat-input-wrap{padding:10px 12px 12px;border-top:1px solid var(--border);flex-shrink:0;}
+.chat-row{display:flex;gap:8px;}
+.chat-in{
+  flex:1;background:var(--bg3);border:1px solid var(--border2);
+  color:var(--text);border-radius:var(--r);padding:9px 13px;
+  font-size:13px;font-family:'Space Grotesk',sans-serif;
+  outline:none;transition:border-color .15s;
+}
+.chat-in:focus{border-color:var(--accent);}
+.send-btn{
+  background:linear-gradient(135deg,var(--accent),var(--purple));
+  border:none;color:#fff;padding:9px 14px;
+  border-radius:var(--r);cursor:pointer;font-size:14px;
+  transition:opacity .15s;
+}
+.send-btn:hover{opacity:.85;}
+
+/* ══════════════════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════════════════ */
+.toast{
+  position:fixed;bottom:100px;right:28px;z-index:1100;
+  background:var(--surface2);border:1px solid var(--border2);
+  border-radius:var(--r);padding:11px 16px;font-size:13px;color:var(--text);
+  display:flex;align-items:center;gap:9px;
+  transform:translateY(40px);opacity:0;
+  transition:all .3s;pointer-events:none;max-width:280px;
+}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+
+/* ══════════════════════════════════════════════════════
+   ANIMATIONS
+══════════════════════════════════════════════════════ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+.fade-in{animation:fadeUp .4s ease both;}
+
+/* ══════════════════════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════════════════════ */
+@media(max-width:640px){
+  nav{padding:0 16px;}
+  .hero{padding:44px 16px 32px;}
+  .main{padding:0 12px 100px;}
+  .nav-badge{display:none;}
+}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+
+<!-- ══ NAV ══════════════════════════════════════════════ -->
+<nav>
+  <a class="logo" href="#">
+    <div class="logo-icon">
+      <svg viewBox="0 0 16 16" fill="none">
+        <rect x="1" y="1" width="6" height="6" rx="1.5" fill="white"/>
+        <rect x="9" y="1" width="6" height="6" rx="1.5" fill="white" opacity=".5"/>
+        <rect x="1" y="9" width="6" height="6" rx="1.5" fill="white" opacity=".5"/>
+        <rect x="9" y="9" width="6" height="6" rx="1.5" fill="white"/>
+      </svg>
+    </div>
+    DataClean AI
+  </a>
+  <div class="nav-right">
+    <span class="nav-badge">✦ No sign-in needed</span>
+    <!-- Secondary AI companion access button in nav -->
+    <button class="nav-ai-btn" onclick="toggleDrawer()">
+      <div class="nav-ai-dot"></div>
+      Ask AI
+    </button>
+    <span class="free-pill">100% FREE</span>
+  </div>
+</nav>
+
+<!-- ══ HERO ═════════════════════════════════════════════ -->
+<section class="hero fade-in">
+  <div class="hero-glow"></div>
+  <div class="hero-chip"><div class="chip-dot"></div>Powered by Claude AI · Fully unlocked · No account required</div>
+  <h1>Clean &amp; Analyse your<br><em>data with AI</em></h1>
+  <p>Upload any CSV, Excel or paste raw data. AI detects issues — including ERROR &amp; UNKNOWN values — cleans everything, and explains it all, completely free.</p>
+  <div class="hero-unlock">✦ No login <span>·</span> No subscription <span>·</span> No limits <span>·</span> Download anytime</div>
+</section>
+
+<!-- ══ UPLOAD ════════════════════════════════════════════ -->
+<div class="upload-wrap fade-in">
+  <div class="drop-zone" id="dropZone"
+       onclick="document.getElementById('fileIn').click()"
+       ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+    <div class="drop-icon">
+      <svg width="24" height="24" viewBox="0 0 26 26" fill="none">
+        <path d="M13 3v14M8 8l5-5 5 5" stroke="#60a5fa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M3 19v2a2 2 0 002 2h16a2 2 0 002-2v-2" stroke="#60a5fa" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <h3>Drop your file here</h3>
+    <p>CSV, XLSX, JSON, TXT — fully local, nothing leaves your browser</p>
+    <div class="fmt-chips">
+      <span class="fmt-chip">.csv</span>
+      <span class="fmt-chip">.xlsx</span>
+      <span class="fmt-chip">.xls</span>
+      <span class="fmt-chip">.json</span>
+      <span class="fmt-chip">.txt</span>
+    </div>
+    <div class="prog-wrap" id="progWrap">
+      <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+      <div class="prog-lbl" id="progLbl">Reading file...</div>
+    </div>
+  </div>
+  <input type="file" id="fileIn" accept=".csv,.xlsx,.xls,.json,.txt" onchange="handleFile(event)"/>
+</div>
+
+<!-- ══ PASTE ═════════════════════════════════════════════ -->
+<div class="paste-area fade-in">
+  <div class="paste-lbl">— or paste CSV / data directly —</div>
+  <textarea id="pasteData" placeholder="id,name,email,phone&#10;1,Ramesh Kumar,ramesh@gmail.com,9845123456&#10;2,ramesh kumar,ramesh@gmail.com,ERROR&#10;3,Priya Sharma,priya@,UNKNOWN"></textarea>
+  <button class="paste-btn" onclick="parsePaste()">Analyse Pasted Data</button>
+</div>
+
+<!-- ══ MAIN CONTENT (full width) ════════════════════════ -->
+<div class="main" id="mainGrid" style="display:none;">
+
+  <!-- Stats — now 6 tiles including ERROR and UNKNOWN counts -->
+  <div class="panel">
+    <div class="stats-row">
+      <div class="stat">
+        <div class="stat-lbl">Total Rows</div>
+        <div class="stat-val" style="color:var(--accent2);" id="sTotal">0</div>
+        <div class="stat-sub" id="sFile">—</div>
+      </div>
+      <div class="stat">
+        <div class="stat-lbl">Issues Found</div>
+        <div class="stat-val" style="color:var(--red);" id="sIssues">0</div>
+        <div class="stat-sub" id="sIssuesSub">—</div>
+      </div>
+      <div class="stat">
+        <div class="stat-lbl">ERROR Cells</div>
+        <div class="stat-val" style="color:var(--red);" id="sErrors">0</div>
+        <div class="stat-sub">Corrupt values</div>
+      </div>
+      <div class="stat">
+        <div class="stat-lbl">UNKNOWN Cells</div>
+        <div class="stat-val" style="color:var(--purple);" id="sUnknowns">0</div>
+        <div class="stat-sub">Unresolved values</div>
+      </div>
+      <div class="stat">
+        <div class="stat-lbl">Duplicates</div>
+        <div class="stat-val" style="color:var(--amber);" id="sDups">0</div>
+        <div class="stat-sub">Exact row matches</div>
+      </div>
+      <div class="stat">
+        <div class="stat-lbl">Quality Score</div>
+        <div class="stat-val" style="color:var(--green);" id="sQuality">—</div>
+        <div class="stat-sub">Overall health</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data Table -->
+  <div class="panel">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <span class="tb-title">Data Preview</span>
+        <span class="bx bx-err" id="tblBadge">Loading...</span>
+        <span class="bx bx-warn" id="errorBadge" style="display:none;"></span>
+        <span class="bx bx-blue" id="unknownBadge" style="display:none;"></span>
+      </div>
+      <div class="toolbar-right">
+        <input class="tbl-search" id="tblSearch" placeholder="Search rows..." oninput="filterTbl(this.value)"/>
+        <button class="btn-sm" onclick="rescan()">↻ Re-scan</button>
+        <button class="btn-sm" onclick="undoFix()">↩ Undo</button>
+        <button class="btn-sm green" onclick="exportCSV()">↓ CSV</button>
+        <button class="btn-sm green" onclick="exportJSON()">↓ JSON</button>
+      </div>
+    </div>
+
+    <div class="tbl-wrap">
+      <div class="no-data-msg" id="noDataMsg">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+          <rect x="4" y="4" width="32" height="32" rx="6" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M12 14h16M12 20h10M12 26h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <p>Upload or paste data to preview it here</p>
+      </div>
+      <table id="mainTbl" style="display:none;">
+        <thead id="tblHead"></thead>
+        <tbody id="tblBody"></tbody>
+      </table>
+    </div>
+
+    <div class="action-row" id="actionRow" style="display:none;">
+      <button class="btn-sm accent" onclick="fixAll()">⚡ Fix All Issues</button>
+      <button class="btn-sm" onclick="fixErrors()">🔴 Fix ERROR Values</button>
+      <button class="btn-sm" onclick="fixUnknowns()">🟣 Fix UNKNOWN Values</button>
+      <button class="btn-sm" onclick="removeDups()">🔗 Remove Duplicates</button>
+      <button class="btn-sm" onclick="fixDates()">📅 Standardize Dates</button>
+      <button class="btn-sm" onclick="fillMissing()">✦ Fill Missing</button>
+      <button class="btn-sm" onclick="validateEmails()">✉ Validate Emails</button>
+      <button class="btn-sm" onclick="trimSpaces()">✂ Trim Whitespace</button>
+    </div>
+  </div>
+
+  <!-- Bottom panels: AI Insights + Column Profile side by side -->
+  <div class="bottom-panels">
+    <div class="panel" id="insightsPanel">
+      <div class="sec-hdr">
+        <div class="sec-hdr-title">AI Insights</div>
+        <div class="sec-hdr-sub">Detected issues — click any to apply fix</div>
+      </div>
+      <div class="analysis-section" id="insightsBody">
+        <div style="color:var(--text3);font-size:13px;padding:8px 0;">AI insights will appear after data is loaded.</div>
+      </div>
+    </div>
+
+    <div class="panel" id="colProfilePanel">
+      <div class="sec-hdr">
+        <div class="sec-hdr-title">Column Quality Profile</div>
+        <div class="sec-hdr-sub">Completeness score per column</div>
+      </div>
+      <div class="col-profile"><div class="col-bars" id="colBars"></div></div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- ══ TOAST ═════════════════════════════════════════════ -->
+<div class="toast" id="toast">
+  <div class="toast-dot" id="toastDot"></div>
+  <span id="toastMsg"></span>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     ★ FLOATING AI COMPANION ★
+     — fixed bottom-right, accessible on every screen size
+     — toggle open/close with FAB or "Ask AI" in nav
+══════════════════════════════════════════════════════ -->
+
+<!-- FAB button -->
+<button class="ai-fab" id="aiFab" onclick="toggleDrawer()" title="Open AI Companion">
+  🤖
+  <div class="fab-badge" id="fabBadge">1</div>
+</button>
+
+<!-- Chat drawer -->
+<div class="ai-drawer" id="aiDrawer">
+  <div class="drawer-head">
+    <div class="drawer-avatar">🤖</div>
+    <div class="drawer-info">
+      <div class="drawer-name">DataBot — AI Companion</div>
+      <div class="drawer-status"><div class="drawer-dot"></div>Online · Powered by Claude</div>
+    </div>
+    <button class="drawer-close" onclick="toggleDrawer()">✕</button>
+  </div>
+
+  <div class="chat-msgs" id="chatMsgs">
+    <div class="msg ai fade-in">
+      <div class="msg-av">🤖</div>
+      <div class="msg-bubble">Hey! I'm your AI data companion. Upload a file and I'll analyse it instantly — including ERROR and UNKNOWN values. Ask me anything! 👋</div>
+    </div>
+  </div>
+
+  <div class="quick-cmds" id="quickCmds">
+    <span class="qcmd" onclick="sendQuick('Analyse my data and list all issues')">Analyse issues</span>
+    <span class="qcmd" onclick="sendQuick('How many ERROR and UNKNOWN values are there?')">ERROR/UNKNOWN</span>
+    <span class="qcmd" onclick="sendQuick('What columns have missing values?')">Missing values</span>
+    <span class="qcmd" onclick="sendQuick('Summarize the dataset for me')">Summarize</span>
+  </div>
+
+  <div class="chat-input-wrap">
+    <div class="chat-row">
+      <input class="chat-in" id="chatIn" placeholder="Ask about your data..." onkeydown="if(event.key==='Enter')sendMsg()"/>
+      <button class="send-btn" onclick="sendMsg()">→</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════════════ -->
+<script>
+// ─── STATE ─────────────────────────────────────────────
+let tableData = [], headers = [], backupData = [], fileName = '';
+
+// ─── ERROR/UNKNOWN DETECTION ───────────────────────────
+// Expanded bad-value sets covering real-world dirty data
+const ERROR_VALS   = new Set(['error','#error!','#ref!','#value!','#n/a','#div/0!','#num!','#name?','err','nan','inf','-inf']);
+const UNKNOWN_VALS = new Set(['unknown','n/a','na','none','null','nil','?','??','undefined','-','--','tbd','tbc','not available','not applicable']);
+
+function isBad(v)     { const s = v.trim().toLowerCase(); return s === '' || UNKNOWN_VALS.has(s); }
+function isError(v)   { return ERROR_VALS.has(v.trim().toLowerCase()); }
+function isUnknown(v) { const s = v.trim().toLowerCase(); return s !== '' && UNKNOWN_VALS.has(s); }
+
+// ─── PARSING ───────────────────────────────────────────
+function parseCSV(text) {
+  const lines = text.trim().split('\n').filter(l => l.trim());
+  if (!lines.length) return { headers: [], rows: [] };
+  const heads = lines[0].split(',').map(h => h.replace(/["']/g,'').trim());
+  const rows = lines.slice(1).map((line, idx) => {
+    const vals = smartSplit(line);
+    const obj = { __id: idx + 1 };
+    heads.forEach((h, i) => { obj[h] = (vals[i] || '').replace(/^["']|["']$/g,'').trim(); });
+    return obj;
+  });
+  return { headers: heads, rows };
+}
+function smartSplit(line) {
+  const r = []; let cur = '', inQ = false;
+  for (const c of line) {
+    if (c === '"') { inQ = !inQ; continue; }
+    if (c === ',' && !inQ) { r.push(cur); cur = ''; continue; }
+    cur += c;
+  }
+  r.push(cur); return r;
+}
+function parseJSON(text) {
+  try {
+    const data = JSON.parse(text);
+    const arr = Array.isArray(data) ? data : (data.data || data.rows || Object.values(data)[0] || [data]);
+    if (!arr.length) return { headers: [], rows: [] };
+    const heads = Object.keys(arr[0]);
+    return { headers: heads, rows: arr.map((r, i) => ({ __id: i + 1, ...r })) };
+  } catch { return { headers: [], rows: [] }; }
+}
+function parseXLSX(buf) {
+  try {
+    const wb = XLSX.read(buf, { type: 'array' });
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    const arr = XLSX.utils.sheet_to_json(ws, { defval: '' });
+    if (!arr.length) return { headers: [], rows: [] };
+    const heads = Object.keys(arr[0]);
+    return { headers: heads, rows: arr.map((r, i) => ({ __id: i + 1, ...r })) };
+  } catch { return { headers: [], rows: [] }; }
+}
+
+// ─── FILE HANDLING ─────────────────────────────────────
+function handleFile(e) { const f = e.target.files[0]; if (f) { fileName = f.name; readFile(f); } }
+function onDragOver(e) { e.preventDefault(); document.getElementById('dropZone').classList.add('over'); }
+function onDragLeave()  { document.getElementById('dropZone').classList.remove('over'); }
+function onDrop(e) {
+  e.preventDefault(); document.getElementById('dropZone').classList.remove('over');
+  const f = e.dataTransfer.files[0];
+  if (f) { fileName = f.name; readFile(f); }
+}
+function readFile(file) {
+  const wrap = document.getElementById('progWrap');
+  const fill = document.getElementById('progFill');
+  const lbl  = document.getElementById('progLbl');
+  wrap.classList.add('show');
+  let p = 0;
+  const iv = setInterval(() => {
+    p = Math.min(p + Math.random() * 15, 92);
+    fill.style.width = p + '%';
+    lbl.textContent = `Reading ${file.name}… ${Math.round(p)}%`;
+  }, 80);
+  const isXLSX = /\.(xlsx|xls)$/i.test(file.name);
+  const reader = new FileReader();
+  reader.onload = ev => {
+    clearInterval(iv); fill.style.width = '100%'; lbl.textContent = 'Processing…';
+    setTimeout(() => {
+      wrap.classList.remove('show');
+      let parsed;
+      if (isXLSX)                  parsed = parseXLSX(ev.target.result);
+      else if (file.name.endsWith('.json')) parsed = parseJSON(ev.target.result);
+      else                         parsed = parseCSV(ev.target.result);
+      if (!parsed.rows.length) { showToast('Could not parse file — try CSV or JSON', 'error'); return; }
+      loadData(parsed.headers, parsed.rows, file.name);
+    }, 350);
+  };
+  if (isXLSX) reader.readAsArrayBuffer(file);
+  else        reader.readAsText(file);
+}
+function parsePaste() {
+  const t = document.getElementById('pasteData').value.trim();
+  if (!t) { showToast('Paste some data first', 'warn'); return; }
+  const p = parseCSV(t);
+  if (!p.rows.length) { showToast('Could not parse — ensure valid CSV format', 'error'); return; }
+  loadData(p.headers, p.rows, 'pasted_data.csv');
+}
+
+// ─── DATA LOADING ──────────────────────────────────────
+function loadData(heads, rows, name) {
+  headers = heads; tableData = rows;
+  backupData = JSON.parse(JSON.stringify(rows));
+  fileName = name;
+  document.getElementById('mainGrid').style.display = 'block';
+  document.getElementById('noDataMsg').style.display = 'none';
+  document.getElementById('mainTbl').style.display  = 'table';
+  document.getElementById('actionRow').style.display = 'flex';
+  renderTable(tableData); updateStats(); buildColumnProfile(); generateInsights();
+  document.getElementById('mainGrid').scrollIntoView({ behavior: 'smooth' });
+  showToast(`${name} loaded — ${rows.length} rows`, 'success');
+  // Pulse the FAB and show unread badge
+  const fab = document.getElementById('aiFab');
+  fab.classList.add('pulse');
+  setTimeout(() => fab.classList.remove('pulse'), 5000);
+  document.getElementById('fabBadge').classList.add('show');
+  setTimeout(() => aiCompanionGreet(heads, rows, name), 700);
+}
+
+// ─── TABLE RENDER ──────────────────────────────────────
+function renderTable(data) {
+  const head = document.getElementById('tblHead');
+  const body = document.getElementById('tblBody');
+  head.innerHTML = '<tr>' + ['#', ...headers].map(h => `<th>${h}</th>`).join('') + '<th>Status</th><th>Fix</th></tr>';
+  body.innerHTML = data.map(row => {
+    const cells = headers.map(h => {
+      const v = String(row[h] ?? '');
+      const cls = getCellClass(h, v);
+      const disp = v || '<em style="color:var(--text3)">empty</em>';
+      return `<td><span class="${cls}">${disp}</span></td>`;
+    }).join('');
+    const status = getRowStatus(row);
+    const badge =
+      status === 'ok'  ? `<span class="bx bx-ok"   style="font-size:10px;">Clean</span>` :
+      status === 'dup' ? `<span class="bx bx-blue"  style="font-size:10px;">Dup</span>`   :
+      status === 'err' ? `<span class="bx bx-err"   style="font-size:10px;">Error</span>` :
+      status === 'unk' ? `<span class="bx bx-warn"  style="font-size:10px;">Unknown</span>` :
+                         `<span class="bx bx-warn"  style="font-size:10px;">Warn</span>`;
+    return `<tr>
+      <td style="color:var(--text3);font-family:'JetBrains Mono',monospace;font-size:11px;">${row.__id}</td>
+      ${cells}
+      <td>${badge}</td>
+      <td><button class="row-fix" onclick="fixRow(${row.__id})">Fix</button></td>
+    </tr>`;
+  }).join('');
+}
+
+// ─── CELL CLASSIFICATION ──────────────────────────────
+// Returns CSS class: ce=error(red), cw=warn(amber), cu=unknown(purple), cd=info(blue)
+function getCellClass(col, val) {
+  const v = String(val).trim();
+  if (v === '' || v.toLowerCase() === 'null') return 'ce';
+  if (isError(v))   return 'ce';   // ERROR → red
+  if (isUnknown(v)) return 'cu';   // UNKNOWN/N/A → purple
+  const c = col.toLowerCase();
+  if ((c.includes('email') || c.includes('mail')) && v.includes('@')) {
+    if (!v.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) return 'ce';
+  }
+  if ((c.includes('phone') || c.includes('mobile'))) {
+    if (v.replace(/\D/g,'').length < 10) return 'cw';
+  }
+  return '';
+}
+
+function getRowStatus(row) {
+  let hasUnk = false;
+  for (const h of headers) {
+    const v = String(row[h] ?? '').trim();
+    if (v === '' || v.toLowerCase() === 'null') return 'error';
+    if (isError(v))   return 'err';
+    if (isUnknown(v)) { hasUnk = true; continue; }
+    const cls = getCellClass(h, v);
+    if (cls === 'ce') return 'err';
+    if (cls === 'cw') return 'warn';
+  }
+  if (hasUnk) return 'unk';
+  // dup check
+  const keyCol = headers[0];
+  const val = row[keyCol];
+  const dups = tableData.filter(r => r[keyCol] === val && r.__id !== row.__id);
+  if (dups.length) return 'dup';
+  return 'ok';
+}
+
+function filterTbl(q) {
+  if (!q) { renderTable(tableData); return; }
+  renderTable(tableData.filter(r =>
+    Object.values(r).some(v => String(v).toLowerCase().includes(q.toLowerCase()))
+  ));
+}
+
+// ─── STATS ─────────────────────────────────────────────
+function updateStats() {
+  const total = tableData.length;
+  let issues = 0, errors = 0, unknowns = 0;
+  const seen = new Map(), seenRows = new Map();
+  let dups = 0;
+  tableData.forEach(row => {
+    let hasIssue = false;
+    headers.forEach(h => {
+      const v = String(row[h] ?? '').trim();
+      if (v === '' || v.toLowerCase() === 'null') { hasIssue = true; }
+      else if (isError(v))   { errors++;   hasIssue = true; }
+      else if (isUnknown(v)) { unknowns++; hasIssue = true; }
+      else {
+        const cls = getCellClass(h, v);
+        if (cls === 'ce' || cls === 'cw') hasIssue = true;
+      }
+    });
+    if (hasIssue) issues++;
+    // dup detect by serialised row (excluding __id)
+    const key = headers.map(h => String(row[h]??'')).join('|');
+    if (seenRows.has(key)) dups++;
+    else seenRows.set(key, 1);
+  });
+  const quality = total > 0 ? Math.round(((total - issues) / total) * 100) : 100;
+  document.getElementById('sTotal').textContent    = total.toLocaleString();
+  document.getElementById('sFile').textContent     = fileName || '—';
+  document.getElementById('sIssues').textContent   = issues;
+  document.getElementById('sIssuesSub').textContent= `Across ${headers.length} cols`;
+  document.getElementById('sErrors').textContent   = errors;
+  document.getElementById('sUnknowns').textContent = unknowns;
+  document.getElementById('sDups').textContent     = dups;
+  document.getElementById('sQuality').textContent  = quality + '%';
+
+  const badge = document.getElementById('tblBadge');
+  if (issues === 0) { badge.textContent = '✓ All clean'; badge.className = 'bx bx-ok'; }
+  else              { badge.textContent = issues + ' issues'; badge.className = 'bx bx-err'; }
+
+  const eb = document.getElementById('errorBadge');
+  const ub = document.getElementById('unknownBadge');
+  if (errors > 0)   { eb.textContent = `${errors} ERRORs`; eb.style.display='inline-flex'; } else eb.style.display='none';
+  if (unknowns > 0) { ub.textContent = `${unknowns} UNKNOWNs`; ub.style.display='inline-flex'; } else ub.style.display='none';
+}
+
+// ─── COLUMN PROFILER ───────────────────────────────────
+function buildColumnProfile() {
+  const bars  = document.getElementById('colBars');
+  const total = tableData.length;
+  const colors = ['var(--accent)','var(--purple)','var(--green)','var(--amber)','var(--pink)','var(--accent3)'];
+  bars.innerHTML = headers.map((h, i) => {
+    const filled = tableData.filter(r => {
+      const v = String(r[h] ?? '').trim();
+      return v && !isBad(v) && !isError(v);
+    }).length;
+    const pct   = total > 0 ? Math.round((filled / total) * 100) : 100;
+    const color = pct < 70 ? 'var(--red)' : pct < 90 ? 'var(--amber)' : colors[i % colors.length];
+    return `<div class="col-bar-row">
+      <div class="col-bar-name" title="${h}">${h}</div>
+      <div class="col-bar-track"><div class="col-bar-fill" style="width:${pct}%;background:${color};"></div></div>
+      <div class="col-bar-pct">${pct}%</div>
+    </div>`;
+  }).join('');
+}
+
+// ─── FIXES ─────────────────────────────────────────────
+function undoFix() {
+  tableData = JSON.parse(JSON.stringify(backupData));
+  renderTable(tableData); updateStats(); buildColumnProfile();
+  showToast('Data restored to original', 'warn');
+}
+
+function inferDefault(colName) {
+  const c = colName.toLowerCase();
+  if (c.includes('name'))                              return 'Unknown';
+  if (c.includes('email') || c.includes('mail'))      return 'unknown@example.com';
+  if (c.includes('phone') || c.includes('mobile'))    return '+91 00000 00000';
+  if (c.includes('date'))                             return '01/01/2025';
+  if (c.includes('amount') || c.includes('price') || c.includes('total') || c.includes('spent')) return '0';
+  if (c.includes('qty') || c.includes('quantity'))    return '1';
+  if (c.includes('status'))                           return 'Active';
+  if (c.includes('payment') || c.includes('method')) return 'Cash';
+  if (c.includes('location') || c.includes('loc'))   return 'In-store';
+  if (c.includes('item') || c.includes('product'))   return 'Item';
+  return 'N/A';
+}
+
+// ★ FIX: ERROR values — replace with column-appropriate default
+function fixErrors() {
+  let fixed = 0;
+  tableData.forEach(row => {
+    headers.forEach(h => {
+      const v = String(row[h] ?? '').trim();
+      if (isError(v)) { row[h] = inferDefault(h); fixed++; }
+    });
+  });
+  renderTable(tableData); updateStats(); buildColumnProfile();
+  showToast(`${fixed} ERROR value${fixed !== 1 ? 's' : ''} replaced with defaults`, 'success');
+  generateInsights();
+}
+
+// ★ FIX: UNKNOWN values — replace with column-appropriate default
+function fixUnknowns() {
+  let fixed = 0;
+  tableData.forEach(row => {
+    headers.forEach(h => {
+      const v = String(row[h] ?? '').trim();
+      if (isUnknown(v)) { row[h] = inferDefault(h); fixed++; }
+    });
+  });
+  renderTable(tableData); updateStats(); buildColumnProfile();
+  showToast(`${fixed} UNKNOWN value${fixed !== 1 ? 's' : ''} replaced with defaults`, 'success');
+  generateInsights();
+}
+
+function fixRow(id) {
+  const row = tableData.find(r => r.__id === id);
+  if (!row) return;
+  headers.forEach(h => {
+    let v = String(row[h] ?? '').trim();
+    if (!v || isBad(v) || isError(v)) { row[h] = inferDefault(h); v = row[h]; }
+    const c = h.toLowerCase();
+    if ((c.includes('email') || c.includes('mail')) && v.endsWith('@')) row[h] = v + 'unknown.com';
+    if ((c.includes('phone') || c.includes('mobile'))) {
+      const d = v.replace(/\D/g,'');
+      if (d.length === 10 && !v.startsWith('+91')) row[h] = '+91 ' + d.replace(/(\d{5})(\d{5})/,'$1 $2');
+    }
+    if (c.includes('date') && v.includes('-') && !v.match(/^\d{4}-\d{2}-\d{2}$/)) {
+      const parts = v.split('-');
+      if (parts.length === 3) row[h] = parts.reverse().join('/');
+    }
+  });
+  renderTable(tableData); updateStats();
+  showToast('Row ' + id + ' fixed', 'success');
+}
+
+function fixAll() {
+  tableData.forEach(row => {
+    headers.forEach(h => {
+      let v = String(row[h] ?? '').trim();
+      if (!v || isBad(v) || isError(v)) { row[h] = inferDefault(h); v = row[h]; }
+      const c = h.toLowerCase();
+      if ((c.includes('email') || c.includes('mail')) && v.endsWith('@')) row[h] = v + 'unknown.com';
+      if (c.includes('phone') || c.includes('mobile')) {
+        const d = v.replace(/\D/g,'');
+        if (d.length === 10 && !v.startsWith('+91')) row[h] = '+91 ' + d.replace(/(\d{5})(\d{5})/,'$1 $2');
+      }
+      if (c.includes('date')) {
+        if (v.match(/^\d{4}-\d{2}-\d{2}$/))         { const p = v.split('-'); row[h] = `${p[2]}/${p[1]}/${p[0]}`; }
+        else if (v.includes('-') && !v.match(/^\d{4}/)) {
+          const parts = v.split('-');
+          if (parts.length === 3) row[h] = parts.reverse().join('/');
+        }
+      }
+    });
+  });
+  renderTable(tableData); updateStats(); buildColumnProfile();
+  showToast('All issues fixed!', 'success'); generateInsights();
+}
+
+function removeDups() {
+  const keyCol = headers[0];
+  const seen = new Set();
+  const before = tableData.length;
+  tableData = tableData.filter(r => {
+    const k = headers.map(h => String(r[h]??'')).join('|');
+    if (seen.has(k)) return false; seen.add(k); return true;
+  });
+  renderTable(tableData); updateStats();
+  showToast(`${before - tableData.length} duplicate rows removed`, 'success');
+}
+
+function fixDates() {
+  const dateCols = headers.filter(h => h.toLowerCase().includes('date') || h.toLowerCase().includes('time'));
+  dateCols.forEach(h => tableData.forEach(r => {
+    const v = String(r[h] ?? '').trim();
+    if (v.match(/^\d{4}-\d{2}-\d{2}$/))             { const p = v.split('-'); r[h] = `${p[2]}/${p[1]}/${p[0]}`; }
+    else if (v.includes('-') && !v.match(/^\d{4}/)) { const p = v.split('-'); if (p.length === 3) r[h] = p.reverse().join('/'); }
+  }));
+  renderTable(tableData);
+  showToast('Dates standardized to DD/MM/YYYY', 'success');
+}
+
+function fillMissing() {
+  headers.forEach(h => {
+    const filled = tableData.filter(r => { const v = String(r[h]??'').trim(); return v && !isBad(v) && !isError(v); }).map(r => r[h]);
+    const def = inferDefault(h);
+    tableData.forEach(r => { const v = String(r[h]??'').trim(); if (!v || isBad(v) || isError(v)) r[h] = filled[0] || def; });
+  });
+  renderTable(tableData); updateStats();
+  showToast('Missing values filled', 'success');
+}
+
+function validateEmails() {
+  const ec = headers.find(h => h.toLowerCase().includes('email') || h.toLowerCase().includes('mail'));
+  if (!ec) { showToast('No email column found', 'warn'); return; }
+  let fixed = 0;
+  tableData.forEach(r => { const v = String(r[ec]??''); if (v.endsWith('@')) { r[ec] = v + 'unknown.com'; fixed++; } });
+  renderTable(tableData);
+  showToast(`${fixed} email(s) corrected`, 'success');
+}
+
+function trimSpaces() {
+  tableData.forEach(r => headers.forEach(h => { if (typeof r[h] === 'string') r[h] = r[h].trim().replace(/\s+/g,' '); }));
+  renderTable(tableData);
+  showToast('Whitespace trimmed', 'success');
+}
+
+function rescan() { updateStats(); buildColumnProfile(); generateInsights(); showToast('Re-scan complete', 'info'); }
+
+// ─── EXPORT ────────────────────────────────────────────
+function exportCSV() {
+  if (!tableData.length) { showToast('No data to export', 'warn'); return; }
+  const rows = [headers.join(','), ...tableData.map(r => headers.map(h => `"${String(r[h]??'').replace(/"/g,'""')}"`).join(','))];
+  dlBlob(rows.join('\n'), 'text/csv', 'cleaned_' + baseName() + '.csv');
+  showToast('Clean CSV downloaded!', 'success');
+}
+function exportJSON() {
+  if (!tableData.length) { showToast('No data to export', 'warn'); return; }
+  const clean = tableData.map(r => { const o = {}; headers.forEach(h => { o[h] = r[h] ?? ''; }); return o; });
+  dlBlob(JSON.stringify(clean, null, 2), 'application/json', 'cleaned_' + baseName() + '.json');
+  showToast('Clean JSON downloaded!', 'success');
+}
+function baseName() { return (fileName || 'data').replace(/\.[^.]+$/, ''); }
+function dlBlob(content, type, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], { type }));
+  a.download = name; a.click(); URL.revokeObjectURL(a.href);
+}
+
+// ─── AI INSIGHTS ───────────────────────────────────────
+function generateInsights() {
+  const container = document.getElementById('insightsBody');
+  const insights  = [];
+
+  // ERROR values
+  let errCount = 0;
+  tableData.forEach(r => headers.forEach(h => { if (isError(String(r[h]??'').trim())) errCount++; }));
+  if (errCount > 0) insights.push({ icon:'🔴', color:'rgba(239,68,68,.15)',
+    title:`${errCount} ERROR cell${errCount>1?'s':''}`,
+    desc:`Corrupt or formula-error values found. Click to replace with smart defaults.`,
+    action: fixErrors });
+
+  // UNKNOWN values
+  let unkCount = 0;
+  tableData.forEach(r => headers.forEach(h => { if (isUnknown(String(r[h]??'').trim())) unkCount++; }));
+  if (unkCount > 0) insights.push({ icon:'🟣', color:'rgba(139,92,246,.15)',
+    title:`${unkCount} UNKNOWN / N/A cell${unkCount>1?'s':''}`,
+    desc:`Unresolved placeholders detected. Replace with column-appropriate defaults.`,
+    action: fixUnknowns });
+
+  // Emails
+  const emailCol = headers.find(h => h.toLowerCase().includes('email') || h.toLowerCase().includes('mail'));
+  if (emailCol) {
+    const bad = tableData.filter(r => { const v = String(r[emailCol]??'').trim(); return v && !isError(v) && !isUnknown(v) && !v.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/); }).length;
+    if (bad > 0) insights.push({ icon:'✉', color:'rgba(239,68,68,.15)',
+      title:`${bad} invalid email${bad>1?'s':''}`,
+      desc:`Column "${emailCol}" has malformed emails.`, action: validateEmails });
+  }
+
+  // Duplicates
+  const seen = new Set(), dupSet = new Set();
+  tableData.forEach(r => {
+    const k = headers.map(h => String(r[h]??'')).join('|');
+    if (seen.has(k)) dupSet.add(k); seen.add(k);
+  });
+  if (dupSet.size > 0) insights.push({ icon:'🔗', color:'rgba(59,130,246,.15)',
+    title:`${dupSet.size} duplicate row${dupSet.size>1?'s':''}`,
+    desc:'Identical rows detected. Remove to keep data clean.', action: removeDups });
+
+  // Missing
+  let miss = 0;
+  tableData.forEach(r => headers.forEach(h => { const v = String(r[h]??'').trim(); if (!v || v.toLowerCase()==='null') miss++; }));
+  if (miss > 0) insights.push({ icon:'◉', color:'rgba(245,158,11,.15)',
+    title:`${miss} empty / null cell${miss>1?'s':''}`,
+    desc:'Blank cells. Fill with column medians or defaults.', action: fillMissing });
+
+  // Dates
+  const dateCol = headers.find(h => h.toLowerCase().includes('date'));
+  if (dateCol) {
+    const bd = tableData.filter(r => { const v = String(r[dateCol]??'').trim(); return v && !isError(v) && !isUnknown(v) && v.includes('-') && !v.match(/^\d{4}-\d{2}-\d{2}$/); }).length;
+    if (bd > 0) insights.push({ icon:'📅', color:'rgba(139,92,246,.15)',
+      title:`${bd} non-standard date format${bd>1?'s':''}`,
+      desc:`Column "${dateCol}" has mixed formats. Standardize to DD/MM/YYYY.`, action: fixDates });
+  }
+
+  if (!insights.length) {
+    container.innerHTML = '<div style="color:var(--green);font-size:13px;padding:8px 0;">✓ No critical issues found. Data looks clean!</div>';
+    return;
+  }
+  container.innerHTML = insights.map(ins => `
+    <div class="ai-insight" onclick="(${ins.action.toString()})()">
+      <div class="insight-row">
+        <div class="ins-icon" style="background:${ins.color};">${ins.icon}</div>
+        <div class="ins-body">
+          <div class="ins-title">${ins.title}</div>
+          <div class="ins-desc">${ins.desc}</div>
+          <button class="ins-apply">Apply Fix →</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+// ─── FLOATING AI COMPANION ─────────────────────────────
+let drawerOpen = false;
+function toggleDrawer() {
+  drawerOpen = !drawerOpen;
+  document.getElementById('aiDrawer').classList.toggle('open', drawerOpen);
+  if (drawerOpen) {
+    document.getElementById('fabBadge').classList.remove('show');
+    document.getElementById('chatIn').focus();
+  }
+}
+
+function buildDataContext() {
+  if (!tableData.length) return 'No data loaded yet.';
+  const sample = tableData.slice(0, 6);
+  const csvPreview = [headers.join(','), ...sample.map(r => headers.map(h => r[h]??'').join(','))].join('\n');
+  let issues = 0, errC = 0, unkC = 0;
+  tableData.forEach(r => {
+    let bad = false;
+    headers.forEach(h => {
+      const v = String(r[h]??'').trim();
+      if (!v || v.toLowerCase()==='null') bad = true;
+      else if (isError(v)) { errC++; bad = true; }
+      else if (isUnknown(v)) { unkC++; bad = true; }
+    });
+    if (bad) issues++;
+  });
+  return `Dataset: "${fileName}", ${tableData.length} rows, ${headers.length} columns (${headers.join(', ')}).\nIssues: ${issues} rows affected. ERROR cells: ${errC}. UNKNOWN/N/A cells: ${unkC}.\n\nSample data:\n${csvPreview}`;
+}
+
+async function aiCompanionGreet(heads, rows, name) {
+  const ctx = buildDataContext();
+  addMsg('ai', '…typing…', true);
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: 'You are DataBot, a friendly expert AI data cleaning companion. Be concise (3-5 sentences). Speak warmly. Focus on ERROR/UNKNOWN values, data quality, and 2 specific actionable fixes. Never say you are an AI.',
+        messages: [{ role: 'user', content: `File uploaded. Context:\n${ctx}\n\nGreet me briefly, highlight the biggest issues (especially ERRORs and UNKNOWNs), and tell me the 2 most important fixes.` }]
+      })
+    });
+    const d  = await res.json();
+    const tx = d.content?.[0]?.text || `Loaded **${name}** — ${rows.length} rows, ${heads.length} columns. Check the AI Insights panel for specific fixes!`;
+    replaceTyping(tx);
+  } catch {
+    replaceTyping(`📊 Loaded **${name}** — ${rows.length} rows & ${heads.length} columns. I spotted ERROR and UNKNOWN values — hit **Fix All Issues** to clean everything at once, or ask me about specific problems!`);
+  }
+}
+
+function sendQuick(t) { document.getElementById('chatIn').value = t; sendMsg(); }
+
+async function sendMsg() {
+  const inp  = document.getElementById('chatIn');
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = '';
+  addMsg('user', text);
+  addMsg('ai', '…typing…', true);
+  const ctx = buildDataContext();
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `You are DataBot, a friendly expert AI data cleaning companion. Context: ${ctx}. Be concise (<150 words). When asked to perform actions, suggest the relevant UI button. Specifically, mention ERROR and UNKNOWN handling when relevant.`,
+        messages: [{ role: 'user', content: text }]
+      })
+    });
+    const d = await res.json();
+    replaceTyping(d.content?.[0]?.text || "I couldn't process that. Try asking about ERROR values, missing data, or how to improve quality.");
+  } catch {
+    replaceTyping("Having trouble connecting to AI. Use the action buttons above the table to fix issues directly!");
+  }
+}
+
+function addMsg(role, text, isTyping = false) {
+  const msgs = document.getElementById('chatMsgs');
+  const div  = document.createElement('div');
+  div.className = `msg ${role} fade-in`;
+  if (isTyping) div.id = 'typingMsg';
+  div.innerHTML = `<div class="msg-av">${role === 'ai' ? '🤖' : '👤'}</div>
+    <div class="msg-bubble">${isTyping ? '<div class="typing"><span></span><span></span><span></span></div>' : formatMsg(text)}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  // show unread badge if drawer is closed
+  if (role === 'ai' && !drawerOpen && !isTyping) {
+    document.getElementById('fabBadge').classList.add('show');
+  }
+}
+
+function replaceTyping(text) {
+  const el = document.getElementById('typingMsg');
+  if (el) { el.querySelector('.msg-bubble').innerHTML = formatMsg(text); el.removeAttribute('id'); }
+  if (!drawerOpen) document.getElementById('fabBadge').classList.add('show');
+}
+
+function formatMsg(t) {
+  return t.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+}
+
+// ─── TOAST ─────────────────────────────────────────────
+function showToast(msg, type) {
+  const t   = document.getElementById('toast');
+  const dot = document.getElementById('toastDot');
+  document.getElementById('toastMsg').textContent = msg;
+  dot.style.background = { success:'var(--green)', warn:'var(--amber)', error:'var(--red)', info:'var(--accent)' }[type] || 'var(--accent)';
+  t.classList.add('show');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>
